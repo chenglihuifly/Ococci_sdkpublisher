@@ -32,9 +32,9 @@ export const docNavigation: DocItem[] = [
         title: 'A523',
         path: '/docs/android/a523',
         children: [
-          { id: 'android-a523-build', title: '编译说明', path: '/docs/android/a523/build' },
-          { id: 'android-a523-download', title: 'SDK下载链接', path: '/docs/android/a523/download' },
-          { id: 'android-a523-notes', title: '注意事项', path: '/docs/android/a523/notes' },
+          { id: 'android-a523-build', title: '编译说明', path: '/docs/android/rk3588/build' },
+          { id: 'android-a523-download', title: 'SDK下载链接', path: '/docs/android/rk3588/download' },
+          { id: 'android-a523-notes', title: '注意事项', path: '/docs/android/rk3588/notes' },
         ],
       },
     ],
