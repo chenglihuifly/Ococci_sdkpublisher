@@ -15,6 +15,10 @@ export function DocLayout({ children }: DocLayoutProps) {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     android: true,
     linux: true,
+    'android-build': true,
+    'android-examples': true,
+    'linux-build': true,
+    'linux-drivers': true,
   });
 
   const toggleTheme = () => {

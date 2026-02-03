@@ -4,11 +4,15 @@ import { MarkdownContent } from '@/components/MarkdownContent';
 import { docContents } from '@/data/docs';
 
 export default function DocPage() {
-  const { category, page } = useParams();
+  const { category, page, subpage } = useParams();
 
   // 构建文档 ID
   let docId = category || 'intro';
-  if (page) {
+  if (subpage) {
+    // 三级路径: /docs/android/build/gradle -> android-build-gradle
+    docId = `${category}-${page}-${subpage}`;
+  } else if (page) {
+    // 二级路径: /docs/android/setup -> android-setup
     docId = `${category}-${page}`;
   }
 

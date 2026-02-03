@@ -9,6 +9,11 @@ export const routers = [
       element: <Home />,
     },
     {
+      path: "/docs/:category/:page/:subpage",
+      name: 'doc-subpage',
+      element: <DocPage />,
+    },
+    {
       path: "/docs/:category/:page",
       name: 'doc-page',
       element: <DocPage />,

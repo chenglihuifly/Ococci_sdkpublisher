@@ -77,6 +77,8 @@ npm install
 
 ## 第五步: 添加新文档
 
+### 添加二级文档
+
 **场景: 添加 "调试技巧" 文档到 Android SDK**
 
 ### 1. 在导航中添加（`src/data/docs.ts`）
@@ -126,6 +128,64 @@ adb logcat
 ### 3. 保存并查看
 
 保存文件后，左侧导航会自动显示 "调试技巧"，点击即可查看！
+
+### 添加三级文档
+
+**场景: 在 "编译说明" 下添加 "多渠道打包"**
+
+#### 1. 添加三级导航项
+
+```typescript
+{
+  id: 'android-build', 
+  title: '编译说明', 
+  path: '/docs/android/build',
+  children: [
+    { id: 'android-build-gradle', title: 'Gradle 配置', path: '/docs/android/build/gradle' },
+    { id: 'android-build-proguard', title: 'ProGuard 混淆', path: '/docs/android/build/proguard' },
+    // 👇 添加新的三级文档
+    { id: 'android-build-flavors', title: '多渠道打包', path: '/docs/android/build/flavors' },
+  ],
+},
+```
+
+#### 2. 添加三级文档内容
+
+```typescript
+'android-build-flavors': {
+  title: '多渠道打包',
+  content: `
+# 多渠道打包
+
+## ProductFlavors 配置
+
+\\\`\\\`\\\`gradle
+android {
+    flavorDimensions "version"
+    productFlavors {
+        free {
+            dimension "version"
+            applicationIdSuffix ".free"
+        }
+        paid {
+            dimension "version"
+            applicationIdSuffix ".paid"
+        }
+    }
+}
+\\\`\\\`\\\`
+  `,
+},
+```
+
+#### 3. 查看效果
+
+现在你会看到：
+- Android SDK (一级)
+  - 编译说明 (二级，可展开)
+    - Gradle 配置 (三级)
+    - ProGuard 混淆 (三级)
+    - 多渠道打包 (三级) ← 新添加的！
 
 ## 第六步: 部署到 Vercel
 

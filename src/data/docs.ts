@@ -19,8 +19,25 @@ export const docNavigation: DocItem[] = [
     children: [
       { id: 'android-setup', title: '环境搭建', path: '/docs/android/setup' },
       { id: 'android-integration', title: 'SDK 集成', path: '/docs/android/integration' },
-      { id: 'android-build', title: '编译说明', path: '/docs/android/build' },
-      { id: 'android-examples', title: '示例说明', path: '/docs/android/examples' },
+      { 
+        id: 'android-build', 
+        title: '编译说明', 
+        path: '/docs/android/build',
+        children: [
+          { id: 'android-build-gradle', title: 'Gradle 配置', path: '/docs/android/build/gradle' },
+          { id: 'android-build-proguard', title: 'ProGuard 混淆', path: '/docs/android/build/proguard' },
+          { id: 'android-build-signing', title: '签名配置', path: '/docs/android/build/signing' },
+        ],
+      },
+      { 
+        id: 'android-examples', 
+        title: '示例说明', 
+        path: '/docs/android/examples',
+        children: [
+          { id: 'android-examples-basic', title: '基础示例', path: '/docs/android/examples/basic' },
+          { id: 'android-examples-advanced', title: '高级示例', path: '/docs/android/examples/advanced' },
+        ],
+      },
       { id: 'android-faq', title: 'FAQ', path: '/docs/android/faq' },
     ],
   },
@@ -30,8 +47,25 @@ export const docNavigation: DocItem[] = [
     path: '/docs/linux',
     children: [
       { id: 'linux-setup', title: '环境搭建', path: '/docs/linux/setup' },
-      { id: 'linux-build', title: '编译说明', path: '/docs/linux/build' },
-      { id: 'linux-drivers', title: '驱动/模块说明', path: '/docs/linux/drivers' },
+      { 
+        id: 'linux-build', 
+        title: '编译说明', 
+        path: '/docs/linux/build',
+        children: [
+          { id: 'linux-build-kernel', title: '内核模块编译', path: '/docs/linux/build/kernel' },
+          { id: 'linux-build-userspace', title: '用户态编译', path: '/docs/linux/build/userspace' },
+        ],
+      },
+      { 
+        id: 'linux-drivers', 
+        title: '驱动/模块说明', 
+        path: '/docs/linux/drivers',
+        children: [
+          { id: 'linux-drivers-usb', title: 'USB 驱动', path: '/docs/linux/drivers/usb' },
+          { id: 'linux-drivers-network', title: '网络驱动', path: '/docs/linux/drivers/network' },
+          { id: 'linux-drivers-char', title: '字符设备驱动', path: '/docs/linux/drivers/char' },
+        ],
+      },
       { id: 'linux-examples', title: '示例说明', path: '/docs/linux/examples' },
       { id: 'linux-faq', title: 'FAQ', path: '/docs/linux/faq' },
     ],
@@ -620,6 +654,706 @@ A: 加载模块时设置 \`debug=1\` 参数
 
 - 新增快速开始指南
 - 完善 FAQ 章节
+    `,
+  },
+  // Android 三级文档
+  'android-build-gradle': {
+    title: 'Gradle 配置',
+    content: `
+# Gradle 配置
+
+## 项目级 build.gradle
+
+\`\`\`gradle
+// 项目根目录的 build.gradle
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.0.0'
+    }
+}
+\`\`\`
+
+## 模块级 build.gradle
+
+\`\`\`gradle
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+}
+
+android {
+    namespace 'com.example.myapp'
+    compileSdk 33
+    
+    defaultConfig {
+        applicationId "com.example.myapp"
+        minSdk 26
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+    
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation 'com.example:sdk:2.0.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+}
+\`\`\`
+
+## 配置说明
+
+- **compileSdk**: 编译时使用的 SDK 版本
+- **minSdk**: 最低支持的 Android 版本
+- **targetSdk**: 目标 Android 版本
+- **minifyEnabled**: 是否启用代码压缩
+
+## 常见问题
+
+### Gradle 同步失败
+
+检查网络连接和代理设置：
+
+\`\`\`properties
+# gradle.properties
+systemProp.http.proxyHost=127.0.0.1
+systemProp.http.proxyPort=7890
+\`\`\`
+    `,
+  },
+  'android-build-proguard': {
+    title: 'ProGuard 混淆',
+    content: `
+# ProGuard 混淆配置
+
+## 基础配置
+
+\`\`\`proguard
+# proguard-rules.pro
+
+# 保留 SDK 类
+-keep class com.example.sdk.** { *; }
+
+# 保留注解
+-keepattributes *Annotation*
+
+# 保留行号信息（便于调试）
+-keepattributes SourceFile,LineNumberTable
+
+# 保留反射使用的类
+-keepclassmembers class * {
+    @com.example.sdk.annotation.* <methods>;
+}
+\`\`\`
+
+## SDK 特定规则
+
+\`\`\`proguard
+# 保留 SDK 核心类
+-keep public class com.example.sdk.SDKManager {
+    public *;
+}
+
+# 保留接口回调
+-keep interface com.example.sdk.callback.** { *; }
+
+# 保留枚举
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+\`\`\`
+
+## 验证混淆
+
+构建 Release 版本后，使用 mapping.txt 文件反混淆堆栈信息：
+
+\`\`\`bash
+# 位置
+app/build/outputs/mapping/release/mapping.txt
+
+# 使用 retrace 工具反混淆
+./retrace.sh mapping.txt stacktrace.txt
+\`\`\`
+
+> **警告**  
+> 妥善保存每个发布版本的 mapping.txt 文件！
+    `,
+  },
+  'android-build-signing': {
+    title: '签名配置',
+    content: `
+# 签名配置
+
+## 生成密钥
+
+\`\`\`bash
+keytool -genkey -v -keystore my-release-key.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -alias my-key-alias
+\`\`\`
+
+## Gradle 配置
+
+\`\`\`gradle
+android {
+    signingConfigs {
+        release {
+            storeFile file("my-release-key.jks")
+            storePassword "store_password"
+            keyAlias "my-key-alias"
+            keyPassword "key_password"
+        }
+    }
+    
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
+}
+\`\`\`
+
+## 使用环境变量（推荐）
+
+\`\`\`gradle
+// 从环境变量读取签名信息
+android {
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_FILE") ?: "my-release-key.jks")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS")
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+    }
+}
+\`\`\`
+
+> **注意**  
+> 不要将密钥文件和密码提交到版本控制系统！
+    `,
+  },
+  'android-examples-basic': {
+    title: '基础示例',
+    content: `
+# 基础示例
+
+## 初始化 SDK
+
+\`\`\`kotlin
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        
+        // 初始化 SDK
+        SDKManager.init(
+            context = this,
+            apiKey = "your-api-key",
+            debugMode = BuildConfig.DEBUG
+        )
+    }
+}
+\`\`\`
+
+## 连接设备
+
+\`\`\`kotlin
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        
+        // 连接设备
+        SDKManager.connect(
+            onSuccess = {
+                Log.d("SDK", "连接成功")
+                showToast("设备已连接")
+            },
+            onError = { error ->
+                Log.e("SDK", "连接失败: $error")
+                showToast("连接失败: $error")
+            }
+        )
+    }
+}
+\`\`\`
+
+## 发送数据
+
+\`\`\`kotlin
+fun sendData(data: ByteArray) {
+    SDKManager.send(data) { result ->
+        when (result) {
+            is Result.Success -> {
+                Log.d("SDK", "数据发送成功")
+            }
+            is Result.Error -> {
+                Log.e("SDK", "发送失败: \${result.message}")
+            }
+        }
+    }
+}
+\`\`\`
+    `,
+  },
+  'android-examples-advanced': {
+    title: '高级示例',
+    content: `
+# 高级示例
+
+## 自定义配置
+
+\`\`\`kotlin
+val config = SDKConfig.Builder()
+    .setApiKey("your-api-key")
+    .setDebugMode(true)
+    .setTimeout(30000)
+    .setRetryCount(3)
+    .setEncryptionEnabled(true)
+    .build()
+
+SDKManager.init(this, config)
+\`\`\`
+
+## 监听连接状态
+
+\`\`\`kotlin
+SDKManager.addConnectionListener(object : ConnectionListener {
+    override fun onConnected() {
+        Log.d("SDK", "已连接")
+    }
+    
+    override fun onDisconnected() {
+        Log.d("SDK", "已断开")
+    }
+    
+    override fun onError(error: SDKError) {
+        Log.e("SDK", "错误: $error")
+    }
+})
+\`\`\`
+
+## 批量数据传输
+
+\`\`\`kotlin
+val dataList = listOf(data1, data2, data3)
+
+SDKManager.sendBatch(dataList) { results ->
+    results.forEachIndexed { index, result ->
+        when (result) {
+            is Result.Success -> {
+                Log.d("SDK", "数据 $index 发送成功")
+            }
+            is Result.Error -> {
+                Log.e("SDK", "数据 $index 发送失败")
+            }
+        }
+    }
+}
+\`\`\`
+
+## 协程支持
+
+\`\`\`kotlin
+lifecycleScope.launch {
+    try {
+        val result = SDKManager.connectSuspend()
+        Log.d("SDK", "连接成功: $result")
+        
+        val sendResult = SDKManager.sendSuspend(data)
+        Log.d("SDK", "发送成功: $sendResult")
+    } catch (e: SDKException) {
+        Log.e("SDK", "操作失败", e)
+    }
+}
+\`\`\`
+    `,
+  },
+  // Linux 三级文档
+  'linux-build-kernel': {
+    title: '内核模块编译',
+    content: `
+# 内核模块编译
+
+## 编译环境准备
+
+\`\`\`bash
+# 安装内核头文件
+sudo apt install linux-headers-$(uname -r)
+
+# 验证内核源码路径
+ls /lib/modules/$(uname -r)/build
+\`\`\`
+
+## Makefile 配置
+
+\`\`\`makefile
+obj-m += sdk_core.o sdk_usb.o sdk_net.o
+
+sdk_core-objs := core/main.o core/device.o core/protocol.o
+sdk_usb-objs := usb/usb_driver.o usb/usb_ops.o
+sdk_net-objs := net/net_driver.o net/net_ops.o
+
+KDIR := /lib/modules/$(shell uname -r)/build
+PWD := $(shell pwd)
+
+all:
+\tmake -C $(KDIR) M=$(PWD) modules
+
+clean:
+\tmake -C $(KDIR) M=$(PWD) clean
+
+install:
+\tmake -C $(KDIR) M=$(PWD) modules_install
+\tdepmod -a
+\`\`\`
+
+## 编译命令
+
+\`\`\`bash
+# 编译所有模块
+make
+
+# 编译单个模块
+make M=drivers/usb
+
+# 清理编译文件
+make clean
+
+# 安装模块
+sudo make install
+\`\`\`
+
+## 模块信息
+
+\`\`\`bash
+# 查看模块信息
+modinfo sdk_core.ko
+
+# 输出示例
+filename:       /path/to/sdk_core.ko
+license:        GPL
+description:    SDK Core Driver
+author:         Your Name
+depends:        
+vermagic:       5.15.0-91-generic SMP mod_unload modversions
+\`\`\`
+    `,
+  },
+  'linux-build-userspace': {
+    title: '用户态编译',
+    content: `
+# 用户态编译
+
+## CMake 配置
+
+\`\`\`cmake
+cmake_minimum_required(VERSION 3.10)
+project(SDK_UserSpace C)
+
+set(CMAKE_C_STANDARD 11)
+
+# 库源文件
+set(SDK_SOURCES
+    src/sdk.c
+    src/device.c
+    src/protocol.c
+    src/utils.c
+)
+
+# 编译共享库
+add_library(sdk SHARED \${SDK_SOURCES})
+
+# 编译静态库
+add_library(sdk_static STATIC \${SDK_SOURCES})
+
+# 安装配置
+install(TARGETS sdk sdk_static
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+
+install(DIRECTORY include/ DESTINATION include/sdk)
+\`\`\`
+
+## 编译步骤
+
+\`\`\`bash
+# 创建构建目录
+mkdir build && cd build
+
+# 配置
+cmake ..
+
+# 编译
+make -j$(nproc)
+
+# 安装
+sudo make install
+
+# 更新库缓存
+sudo ldconfig
+\`\`\`
+
+## 示例程序编译
+
+\`\`\`bash
+# 编译示例
+gcc -o example example.c -lsdk
+
+# 指定库路径
+gcc -o example example.c -L/usr/local/lib -lsdk -I/usr/local/include
+
+# 运行
+LD_LIBRARY_PATH=/usr/local/lib ./example
+\`\`\`
+
+## pkg-config 配置
+
+创建 \`sdk.pc\` 文件：
+
+\`\`\`
+prefix=/usr/local
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: SDK
+Description: SDK Library
+Version: 2.0.0
+Libs: -L\${libdir} -lsdk
+Cflags: -I\${includedir}
+\`\`\`
+
+使用：
+
+\`\`\`bash
+gcc -o app app.c $(pkg-config --cflags --libs sdk)
+\`\`\`
+    `,
+  },
+  'linux-drivers-usb': {
+    title: 'USB 驱动',
+    content: `
+# USB 驱动
+
+## 驱动架构
+
+USB 驱动提供 USB 设备的支持，包括：
+
+- 设备枚举和识别
+- 数据传输（控制、批量、中断、同步）
+- 电源管理
+- 热插拔支持
+
+## 加载驱动
+
+\`\`\`bash
+# 加载 USB 驱动
+sudo insmod sdk_usb.ko
+
+# 查看加载状态
+lsmod | grep sdk_usb
+
+# 查看设备节点
+ls -l /dev/sdk_usb*
+\`\`\`
+
+## 驱动参数
+
+\`\`\`bash
+# 查看可用参数
+modinfo sdk_usb.ko | grep parm
+
+# 带参数加载
+sudo insmod sdk_usb.ko debug=1 timeout=5000
+\`\`\`
+
+## USB 设备信息
+
+\`\`\`bash
+# 列出 USB 设备
+lsusb
+
+# 详细信息
+lsusb -v -d 1234:5678
+
+# 设备树
+lsusb -t
+\`\`\`
+
+## 调试
+
+\`\`\`bash
+# 查看 USB 相关日志
+dmesg | grep -i usb
+
+# 实时监控
+sudo tail -f /var/log/syslog | grep sdk_usb
+
+# 启用 USB 调试
+echo 'module usb_core +p' | sudo tee /sys/kernel/debug/dynamic_debug/control
+\`\`\`
+    `,
+  },
+  'linux-drivers-network': {
+    title: '网络驱动',
+    content: `
+# 网络驱动
+
+## 驱动功能
+
+网络驱动提供网络通信功能：
+
+- 以太网接口支持
+- TCP/IP 协议栈集成
+- 数据包收发
+- 网络统计信息
+
+## 加载驱动
+
+\`\`\`bash
+# 加载网络驱动
+sudo insmod sdk_net.ko
+
+# 查看网络接口
+ip link show
+
+# 激活接口
+sudo ip link set sdk0 up
+\`\`\`
+
+## 配置网络
+
+\`\`\`bash
+# 配置 IP 地址
+sudo ip addr add 192.168.1.100/24 dev sdk0
+
+# 设置默认网关
+sudo ip route add default via 192.168.1.1 dev sdk0
+
+# 查看配置
+ip addr show sdk0
+\`\`\`
+
+## 网络测试
+
+\`\`\`bash
+# Ping 测试
+ping -I sdk0 192.168.1.1
+
+# 查看统计信息
+ip -s link show sdk0
+
+# 抓包分析
+sudo tcpdump -i sdk0 -w capture.pcap
+\`\`\`
+
+## 性能调优
+
+\`\`\`bash
+# 调整 MTU
+sudo ip link set sdk0 mtu 9000
+
+# 启用硬件校验和
+sudo ethtool -K sdk0 rx on tx on
+
+# 查看驱动信息
+ethtool -i sdk0
+\`\`\`
+    `,
+  },
+  'linux-drivers-char': {
+    title: '字符设备驱动',
+    content: `
+# 字符设备驱动
+
+## 设备节点
+
+字符设备驱动创建 \`/dev/sdk0\` 设备节点，用于用户态程序访问。
+
+## 打开设备
+
+\`\`\`c
+#include <fcntl.h>
+#include <unistd.h>
+
+int fd = open("/dev/sdk0", O_RDWR);
+if (fd < 0) {
+    perror("open");
+    return -1;
+}
+\`\`\`
+
+## 读写操作
+
+\`\`\`c
+// 写入数据
+char write_buf[128] = "Hello SDK";
+ssize_t n = write(fd, write_buf, strlen(write_buf));
+
+// 读取数据
+char read_buf[128];
+n = read(fd, read_buf, sizeof(read_buf));
+\`\`\`
+
+## ioctl 控制
+
+\`\`\`c
+#include <sys/ioctl.h>
+#include "sdk_ioctl.h"
+
+// 获取设备信息
+struct sdk_info info;
+ioctl(fd, SDK_GET_INFO, &info);
+
+// 设置参数
+struct sdk_config config = {
+    .mode = SDK_MODE_FAST,
+    .timeout = 1000,
+};
+ioctl(fd, SDK_SET_CONFIG, &config);
+\`\`\`
+
+## 关闭设备
+
+\`\`\`c
+close(fd);
+\`\`\`
+
+## 设备权限
+
+\`\`\`bash
+# 设置设备权限
+sudo chmod 666 /dev/sdk0
+
+# 或创建 udev 规则
+# /etc/udev/rules.d/99-sdk.rules
+KERNEL=="sdk[0-9]*", MODE="0666", GROUP="users"
+
+# 重新加载 udev 规则
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+\`\`\`
     `,
   },
 };

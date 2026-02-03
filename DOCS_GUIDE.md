@@ -55,6 +55,8 @@ npm install
 
 ### 2. 添加新文档
 
+#### 添加二级文档
+
 **步骤 1: 在导航中添加新文档**
 
 在 `docNavigation` 数组中添加新项：
@@ -92,6 +94,50 @@ export const docContents: Record<string, DocContent> = {
   },
 };
 ```
+
+#### 添加三级文档
+
+网站支持最多三级目录结构。
+
+**示例: 在 "编译说明" 下添加子文档**
+
+```typescript
+{
+  id: 'android',
+  title: 'Android SDK',
+  children: [
+    { 
+      id: 'android-build', 
+      title: '编译说明', 
+      path: '/docs/android/build',
+      children: [  // 👈 三级目录
+        { id: 'android-build-gradle', title: 'Gradle 配置', path: '/docs/android/build/gradle' },
+        { id: 'android-build-proguard', title: 'ProGuard 混淆', path: '/docs/android/build/proguard' },
+      ],
+    },
+  ],
+}
+```
+
+对应的文档内容：
+
+```typescript
+'android-build-gradle': {
+  title: 'Gradle 配置',
+  content: `
+# Gradle 配置
+
+三级文档的内容...
+  `,
+},
+```
+
+**注意 ID 命名规则**：
+- 一级: `intro`, `release-notes`
+- 二级: `android-setup`, `linux-build`
+- 三级: `android-build-gradle`, `linux-drivers-usb`
+
+规则: 用短横线 `-` 连接各级路径。
 
 ## 🖼️ 如何使用图片
 
