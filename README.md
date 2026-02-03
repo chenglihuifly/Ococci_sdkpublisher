@@ -1,76 +1,212 @@
-# Welcome to your Enter project
+# SDK 文档网站
 
-[![Built with enter.pro](https://img.shields.io/badge/Build%20with-Enter.pro-FC5776?style=for-the-badge&labelColor=1F1F1F)](https://enter.pro)
+专业的 Android 和 Linux SDK 开发文档网站，基于 React + Vite 构建。
 
-*Automatically synced with your [enter.pro](https://enter.pro) workspace* 
+## ✨ 特性
 
----
+- 📱 **Android SDK** - 完整的移动端开发文档
+- 🐧 **Linux SDK** - 嵌入式和服务端开发文档
+- 📝 **Markdown 支持** - 使用 Markdown 编写文档
+- 🎨 **代码高亮** - 支持多种编程语言语法高亮
+- 🌓 **深色模式** - 支持深色/浅色主题切换
+- 📱 **响应式设计** - 完美适配桌面和移动端
+- 🔍 **左侧导航** - 多级文档目录结构
+- 📄 **PDF 支持** - 支持 PDF 文件下载和预览
+- 🚀 **一键部署** - 可直接部署到 Vercel
 
-## Overview
+## 🚀 快速开始
 
-This repository is automatically linked to your app on [enter.pro](https://enter.pro).  
-Every change you make in Enter will be reflected here — and any updates you push to this repo will sync back seamlessly.  
-
-Enter.pro helps you **build, edit, and deploy full-stack web apps by prompting**.  
-Just describe what you want — Enter turns ideas into production-ready code.
-
----
-
-## Project URLs
-
-**Live app:** https://883aad7d0e20464e93badeb17cd5eced-latest.preview.enter.pro  
-**Edit & build in Enter:** https://enter.pro/project/883aad7d0e20464e93badeb17cd5eced
-
-
----
-
-## Continue building
-
-Keep developing your app directly in [Enter.pro](https://enter.pro/project/883aad7d0e20464e93badeb17cd5eced).  
-Prompt new features, refine the UI, or connect integrations — all changes are versioned and synced automatically to GitHub.
-
----
-
-## Local development
-
-Prefer to work locally? You can clone this repo and start developing right away:
+### 本地开发
 
 ```bash
-# Step 1: Clone your project repository
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate into the project folder
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install all dependencies
+# 安装依赖
 npm install
 
-# Step 4: Start the local development server
+# 启动开发服务器
 npm run dev
+
+# 构建生产版本
+npm run build
+
+# 预览生产版本
+npm run preview
 ```
 
-Push your commits — Enter.pro will automatically detect and sync your latest changes.
+浏览器会自动打开 `http://localhost:5173`
+
+## 📝 编辑文档
+
+### 编辑现有文档
+
+打开 `src/data/docs.ts`，在 `docContents` 对象中找到对应的文档 ID，编辑 `content` 字段：
+
+```typescript
+export const docContents: Record<string, DocContent> = {
+  'android-setup': {
+    title: '环境搭建',
+    content: `
+# Android 环境搭建
+
+在这里编写 Markdown 内容...
+    `,
+  },
+};
+```
+
+### 添加新文档
+
+1. 在 `docNavigation` 中添加导航项
+2. 在 `docContents` 中添加文档内容
+
+**详细说明请查看 [DOCS_GUIDE.md](./DOCS_GUIDE.md)**
+
+## 🖼️ 添加图片和 PDF
+
+### 图片
+
+1. 将图片放到 `public/images/` 目录
+2. 在 Markdown 中使用：`![描述](/images/image.png)`
+
+### PDF
+
+1. 将 PDF 放到 `public/pdf/` 目录
+2. 下载链接：`[下载](/pdf/guide.pdf)`
+3. 页面嵌入：`<iframe src="/pdf/guide.pdf" width="100%" height="600px"></iframe>`
+
+## 📦 部署到 Vercel
+
+### 方法 1: 通过 GitHub（推荐）
+
+1. 将代码推送到 GitHub：
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/your-username/sdk-docs.git
+git push -u origin main
+```
+
+2. 登录 [Vercel](https://vercel.com)
+3. 点击 "Import Project"
+4. 选择你的 GitHub 仓库
+5. Vercel 会自动检测配置：
+   - Framework: Vite
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+6. 点击 "Deploy"
+
+### 方法 2: 使用 Vercel CLI
+
+```bash
+# 安装 Vercel CLI
+npm install -g vercel
+
+# 部署
+vercel
+
+# 部署到生产环境
+vercel --prod
+```
+
+### 自动部署
+
+连接 GitHub 后，每次推送代码都会自动触发部署：
+
+```bash
+git add .
+git commit -m "Update docs"
+git push
+```
+
+## 🎨 自定义
+
+### 修改主题颜色
+
+编辑 `src/index.css` 中的 CSS 变量：
+
+```css
+:root {
+  --primary: 221.2 83.2% 53.3%;  /* 主色调 */
+  --primary-foreground: 210 40% 98%;
+}
+```
+
+### 修改网站标题
+
+- 首页: 编辑 `src/pages/Home.tsx`
+- 文档页: 编辑 `src/components/DocLayout.tsx`
+
+### 修改首页内容
+
+编辑 `src/pages/Home.tsx` 文件，修改 Hero 区域和功能卡片。
+
+## 📁 项目结构
+
+```
+sdk-docs/
+├── public/
+│   ├── images/              # 图片资源
+│   └── pdf/                 # PDF 文档
+├── src/
+│   ├── components/
+│   │   ├── ui/              # Shadcn UI 组件
+│   │   ├── DocLayout.tsx    # 文档布局
+│   │   └── MarkdownContent.tsx  # Markdown 渲染
+│   ├── data/
+│   │   └── docs.ts          # 文档内容和导航配置 ⭐
+│   ├── pages/
+│   │   ├── Home.tsx         # 首页
+│   │   └── DocPage.tsx      # 文档页
+│   └── index.css            # 全局样式
+├── DOCS_GUIDE.md            # 详细使用指南
+└── README.md                # 本文件
+```
+
+**⭐ 主要编辑文件: `src/data/docs.ts`**
+
+## 🛠️ 技术栈
+
+- **React** - UI 框架
+- **TypeScript** - 类型安全
+- **Vite** - 构建工具
+- **Tailwind CSS** - 样式框架
+- **Shadcn UI** - UI 组件库
+- **React Markdown** - Markdown 渲染
+- **Highlight.js** - 代码语法高亮
+- **React Router** - 路由管理
+
+## 📚 文档
+
+- [详细使用指南](./DOCS_GUIDE.md) - 如何编辑和维护文档
+- [Markdown 语法](https://www.markdownguide.org/) - Markdown 基础
+- [Vercel 文档](https://vercel.com/docs) - 部署指南
+
+## 💡 提示
+
+1. **编辑文档**: 只需修改 `src/data/docs.ts` 文件
+2. **实时预览**: 开发模式下保存即可看到效果
+3. **版本控制**: 使用 Git 管理文档变更
+4. **自动部署**: 推送到 GitHub 后自动部署
+
+## 🆘 常见问题
+
+**Q: 如何添加新的文档页面？**  
+A: 参考 [DOCS_GUIDE.md](./DOCS_GUIDE.md) 中的"添加新文档"章节
+
+**Q: 图片不显示怎么办？**  
+A: 确保图片在 `public/images/` 目录，路径使用 `/images/xxx.png`
+
+**Q: 如何修改代码高亮主题？**  
+A: 在 `src/components/MarkdownContent.tsx` 中修改 highlight.js 主题导入
+
+**Q: 支持哪些编程语言的语法高亮？**  
+A: 支持常见语言如 JavaScript, TypeScript, Java, Kotlin, Python, C, C++, Bash 等
+
+## 📄 许可证
+
+MIT License
 
 ---
 
-## Tech stack
-
-This project uses:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
----
-
-## Deployment
-
-To deploy, open your Enter.pro project and click "Publish"
-
-Your app will automatically build and go live at your production URL.
-
----
-
-✨ Keep prompting, keep building — Enter.pro handles the rest.
+**开始使用**: 查看 [DOCS_GUIDE.md](./DOCS_GUIDE.md) 了解详细的使用说明！

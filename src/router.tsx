@@ -1,11 +1,22 @@
-import Index from "./pages/Index";
+import Home from "./pages/Home";
+import DocPage from "./pages/DocPage";
 import NotFound from "./pages/NotFound";
 
 export const routers = [
     {
       path: "/",
       name: 'home',
-      element: <Index />,
+      element: <Home />,
+    },
+    {
+      path: "/docs/:category/:page",
+      name: 'doc-page',
+      element: <DocPage />,
+    },
+    {
+      path: "/docs/:category",
+      name: 'doc-category',
+      element: <DocPage />,
     },
     /* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */
     {

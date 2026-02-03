@@ -3,6 +3,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Highlight.js theme override for dark mode */
+@media (prefers-color-scheme: dark) {
+  .hljs {
+    background: hsl(var(--muted)) !important;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -14,7 +21,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 222.2 47.4% 11.2%;
+    --primary: 221.2 83.2% 53.3%;
     --primary-foreground: 210 40% 98%;
 
     --secondary: 210 40% 96.1%;
@@ -62,7 +69,7 @@
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
     --secondary: 217.2 32.6% 17.5%;
@@ -106,4 +113,81 @@ body,
 #root {
   width: 100%;
   height: 100%;
+}
+
+/* Prose styles for markdown content */
+.prose {
+  @apply text-foreground max-w-none;
+}
+
+.prose h1 {
+  @apply text-4xl font-bold mt-8 mb-4 text-foreground;
+}
+
+.prose h2 {
+  @apply text-3xl font-bold mt-8 mb-4 text-foreground border-b pb-2;
+}
+
+.prose h3 {
+  @apply text-2xl font-semibold mt-6 mb-3 text-foreground;
+}
+
+.prose h4 {
+  @apply text-xl font-semibold mt-4 mb-2 text-foreground;
+}
+
+.prose p {
+  @apply my-4 leading-7;
+}
+
+.prose a {
+  @apply text-primary underline underline-offset-4 hover:text-primary/80 transition-colors;
+}
+
+.prose ul, .prose ol {
+  @apply my-4 ml-6 list-disc;
+}
+
+.prose ol {
+  @apply list-decimal;
+}
+
+.prose li {
+  @apply my-2;
+}
+
+.prose code {
+  @apply bg-muted px-1.5 py-0.5 rounded text-sm font-mono before:content-none after:content-none;
+}
+
+.prose pre {
+  @apply bg-muted p-4 rounded-lg overflow-x-auto my-4 text-sm;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 text-sm;
+}
+
+.prose strong {
+  @apply font-semibold text-foreground;
+}
+
+.prose table {
+  @apply w-full my-4 border-collapse;
+}
+
+.prose th {
+  @apply border border-border bg-muted px-4 py-2 text-left font-semibold;
+}
+
+.prose td {
+  @apply border border-border px-4 py-2;
+}
+
+.prose img {
+  @apply rounded-lg my-4;
+}
+
+.prose hr {
+  @apply my-8 border-border;
 }
