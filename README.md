@@ -7,6 +7,7 @@
 - 📱 **Android SDK** - T507 / RK3588 芯片完整文档
 - 🐧 **Linux SDK** - T507 / RK3588 嵌入式系统文档
 - 📝 **Markdown 支持** - 使用 Markdown 编写文档
+- 📄 **文件系统支持** - 支持直接上传/编辑 .md 文件（无需修改代码）
 - 🎨 **代码高亮** - 支持多种编程语言语法高亮
 - 🌓 **深色模式** - 支持深色/浅色主题切换
 - 📱 **响应式设计** - 完美适配桌面和移动端
@@ -60,31 +61,72 @@ npm run preview
 
 浏览器会自动打开 `http://localhost:5173`
 
-## 📝 编辑文档
+## 📝 更新文档（两种方式）
 
-### 编辑现有文档
+### ⭐ 方式一：使用 Markdown 文件（推荐）
 
-打开 `src/data/docs.ts`，在 `docContents` 对象中找到对应的文档 ID，编辑 `content` 字段：
+**最简单！直接编辑 `.md` 文件，无需修改代码**
+
+```bash
+# 直接编辑对应的 Markdown 文件
+vim public/docs/android/t507/build.md
+
+# 保存后刷新页面即可看到更新
+```
+
+文件路径对应规则：
+- URL: `/docs/android/t507/build`
+- 文件: `public/docs/android/t507/build.md`
+
+### 方式二：在 docs.ts 中维护
+
+如果你习惯把所有内容放在一个文件中：
 
 ```typescript
+// src/data/docs.ts
 export const docContents: Record<string, DocContent> = {
   'android-t507-build': {
     title: 'T507 编译说明',
     content: `
-# Android T507 SDK 编译说明
-
-在这里编写 Markdown 内容...
+# 在这里编写 Markdown 内容...
     `,
   },
 };
 ```
 
-### 添加新芯片型号
+### 📚 详细说明
 
-1. 在 `docNavigation` 中添加芯片导航项
-2. 在 `docContents` 中添加三个文档：编译说明、SDK下载链接、注意事项
+查看 [HOW_TO_UPDATE_DOCS.md](./HOW_TO_UPDATE_DOCS.md) 了解详细的使用方法。
 
-**详细说明请查看 [QUICKSTART.md](./QUICKSTART.md)**
+## 🆕 添加新芯片型号
+
+只需两步：
+
+### 1. 添加导航（编辑 `src/data/docs.ts`）
+
+```typescript
+{
+  id: 'android-rk3399',
+  title: 'RK3399',
+  path: '/docs/android/rk3399',
+  children: [
+    { id: 'android-rk3399-build', title: '编译说明', path: '/docs/android/rk3399/build' },
+    { id: 'android-rk3399-download', title: 'SDK下载链接', path: '/docs/android/rk3399/download' },
+    { id: 'android-rk3399-notes', title: '注意事项', path: '/docs/android/rk3399/notes' },
+  ],
+}
+```
+
+### 2. 创建文档文件
+
+```bash
+mkdir -p public/docs/android/rk3399
+touch public/docs/android/rk3399/build.md
+touch public/docs/android/rk3399/download.md
+touch public/docs/android/rk3399/notes.md
+```
+
+**完成！** 🎉
 
 ## 🖼️ 添加图片和 PDF
 
@@ -101,95 +143,74 @@ export const docContents: Record<string, DocContent> = {
 
 ## 📦 部署到 Vercel
 
-### 方法 1: 通过 GitHub（推荐）
-
-1. 将代码推送到 GitHub：
+### 方式 1: GitHub + Vercel（推荐）
 
 ```bash
+# 1. 创建 Git 仓库
 git init
 git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/your-username/sdk-docs.git
+git commit -m "Initial commit: SDK Documentation"
+
+# 2. 推送到 GitHub
+git remote add origin https://github.com/你的用户名/sdk-docs.git
+git branch -M main
 git push -u origin main
 ```
 
-2. 登录 [Vercel](https://vercel.com)
-3. 点击 "Import Project"
-4. 选择你的 GitHub 仓库
-5. Vercel 会自动检测配置：
-   - Framework: Vite
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-6. 点击 "Deploy"
+然后：
 
-### 方法 2: 使用 Vercel CLI
+1. 访问 [vercel.com](https://vercel.com)
+2. 使用 GitHub 账号登录
+3. 点击 "New Project"
+4. 选择你的仓库 `sdk-docs`
+5. 点击 "Deploy"
+6. 等待 2-3 分钟，完成！
 
-```bash
-# 安装 Vercel CLI
-npm install -g vercel
-
-# 部署
-vercel
-
-# 部署到生产环境
-vercel --prod
-```
-
-### 自动部署
-
-连接 GitHub 后，每次推送代码都会自动触发部署：
+**之后每次推送代码，Vercel 都会自动部署！**
 
 ```bash
+# 修改文档后
 git add .
-git commit -m "Update docs"
+git commit -m "Update T507 build guide"
 git push
+
+# Vercel 会自动开始部署
 ```
-
-## 🎨 自定义
-
-### 修改主题颜色
-
-编辑 `src/index.css` 中的 CSS 变量：
-
-```css
-:root {
-  --primary: 221.2 83.2% 53.3%;  /* 主色调 */
-  --primary-foreground: 210 40% 98%;
-}
-```
-
-### 修改网站标题
-
-- 首页: 编辑 `src/pages/Home.tsx`
-- 文档页: 编辑 `src/components/DocLayout.tsx`
-
-### 修改首页内容
-
-编辑 `src/pages/Home.tsx` 文件，修改 Hero 区域和功能卡片。
 
 ## 📁 项目结构
 
 ```
 sdk-docs/
 ├── public/
-│   ├── images/              # 图片资源
-│   └── pdf/                 # PDF 文档
+│   ├── docs/                    # 📝 Markdown 文档（推荐方式）
+│   │   ├── android/
+│   │   │   ├── t507/
+│   │   │   │   ├── build.md
+│   │   │   │   ├── download.md
+│   │   │   │   └── notes.md
+│   │   │   └── rk3588/
+│   │   └── linux/
+│   ├── images/                  # 图片资源
+│   └── pdf/                     # PDF 文档
 ├── src/
 │   ├── components/
-│   │   ├── ui/              # Shadcn UI 组件
-│   │   ├── DocLayout.tsx    # 文档布局
+│   │   ├── ui/                  # Shadcn UI 组件
+│   │   ├── DocLayout.tsx        # 文档布局
 │   │   └── MarkdownContent.tsx  # Markdown 渲染
 │   ├── data/
-│   │   └── docs.ts          # 文档内容和导航配置 ⭐
+│   │   └── docs.ts              # 导航配置 + 可选的文档内容
 │   ├── pages/
-│   │   ├── Home.tsx         # 首页
-│   │   └── DocPage.tsx      # 文档页
-│   └── index.css            # 全局样式
-├── DOCS_GUIDE.md            # 详细使用指南
-└── README.md                # 本文件
+│   │   ├── Home.tsx             # 首页
+│   │   └── DocPage.tsx          # 文档页
+│   └── index.css                # 全局样式
+├── HOW_TO_UPDATE_DOCS.md        # 详细使用指南 ⭐
+├── QUICKSTART.md                # 快速开始
+└── README.md                    # 本文件
 ```
 
-**⭐ 主要编辑文件: `src/data/docs.ts`**
+**⭐ 重点文件**:
+- `public/docs/` - 日常编辑 Markdown 文档
+- `src/data/docs.ts` - 添加新芯片时编辑导航
 
 ## 🛠️ 技术栈
 
@@ -202,32 +223,59 @@ sdk-docs/
 - **Highlight.js** - 代码语法高亮
 - **React Router** - 路由管理
 
+## 💡 使用场景
+
+### 日常更新文档
+
+```bash
+# 1. 编辑 Markdown 文件
+vim public/docs/android/t507/build.md
+
+# 2. 保存
+# 完成！刷新页面即可看到更新
+```
+
+### 添加新芯片
+
+```bash
+# 1. 编辑导航配置
+vim src/data/docs.ts
+
+# 2. 创建 Markdown 文件
+mkdir -p public/docs/android/rk3399
+touch public/docs/android/rk3399/build.md
+touch public/docs/android/rk3399/download.md
+touch public/docs/android/rk3399/notes.md
+
+# 3. 编辑文档内容
+vim public/docs/android/rk3399/build.md
+
+# 完成！
+```
+
+## ⚡ 优势
+
+- ✅ **前端小白友好** - 只需编辑 Markdown 文件
+- ✅ **无需重新编译** - 修改文件后刷新即可
+- ✅ **团队协作容易** - 每个人编辑各自的 .md 文件
+- ✅ **版本控制友好** - Git 可以清晰看到文档变更
+- ✅ **向后兼容** - 仍支持在 docs.ts 中写内容
+
 ## 📚 文档
 
-- [详细使用指南](./DOCS_GUIDE.md) - 如何编辑和维护文档
-- [Markdown 语法](https://www.markdownguide.org/) - Markdown 基础
-- [Vercel 文档](https://vercel.com/docs) - 部署指南
+- [HOW_TO_UPDATE_DOCS.md](./HOW_TO_UPDATE_DOCS.md) - 详细更新指南
+- [QUICKSTART.md](./QUICKSTART.md) - 5分钟快速上手
+- [DOCS_GUIDE.md](./DOCS_GUIDE.md) - 完整使用手册
 
-## 💡 提示
+## 🎯 总结
 
-1. **编辑文档**: 只需修改 `src/data/docs.ts` 文件
-2. **实时预览**: 开发模式下保存即可看到效果
-3. **版本控制**: 使用 Git 管理文档变更
-4. **自动部署**: 推送到 GitHub 后自动部署
+**你不再需要每次都修改 `docs.ts`！**
 
-## 🆘 常见问题
+只需：
+1. 添加新芯片时：修改 `docs.ts` 添加导航
+2. 日常更新文档：直接编辑 `public/docs/` 下的 `.md` 文件
 
-**Q: 如何添加新的文档页面？**  
-A: 参考 [DOCS_GUIDE.md](./DOCS_GUIDE.md) 中的"添加新文档"章节
-
-**Q: 图片不显示怎么办？**  
-A: 确保图片在 `public/images/` 目录，路径使用 `/images/xxx.png`
-
-**Q: 如何修改代码高亮主题？**  
-A: 在 `src/components/MarkdownContent.tsx` 中修改 highlight.js 主题导入
-
-**Q: 支持哪些编程语言的语法高亮？**  
-A: 支持常见语言如 JavaScript, TypeScript, Java, Kotlin, Python, C, C++, Bash 等
+**就是这么简单！** 🚀
 
 ## 📄 许可证
 
@@ -235,4 +283,4 @@ MIT License
 
 ---
 
-**开始使用**: 查看 [DOCS_GUIDE.md](./DOCS_GUIDE.md) 了解详细的使用说明！
+**开始使用**: 查看 [HOW_TO_UPDATE_DOCS.md](./HOW_TO_UPDATE_DOCS.md) 了解详细说明！
