@@ -53,16 +53,16 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <Link to="/docs/android/setup">
+            <Link to="/docs/android/t507/build">
               <Button size="lg" className="w-full sm:w-auto">
                 <Smartphone className="mr-2 h-5 w-5" />
-                Android SDK 文档
+                Android SDK (T507)
               </Button>
             </Link>
-            <Link to="/docs/linux/setup">
+            <Link to="/docs/linux/t507/build">
               <Button size="lg" variant="outline" className="w-full sm:w-auto">
                 <Monitor className="mr-2 h-5 w-5" />
-                Linux SDK 文档
+                Linux SDK (T507)
               </Button>
             </Link>
           </div>
@@ -76,13 +76,13 @@ export default function Home() {
             <CardHeader>
               <Smartphone className="h-12 w-12 mb-4 text-primary" />
               <CardTitle>Android SDK</CardTitle>
-              <CardDescription>移动端开发完整支持</CardDescription>
+              <CardDescription>T507 / RK3588 芯片支持</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                完整的 Android 开发支持，涵盖环境搭建、SDK 集成、编译说明和丰富的示例代码。
+                完整的 Android 开发支持，涵盖 T507 和 RK3588 芯片平台的编译说明、SDK 下载和注意事项。
               </p>
-              <Link to="/docs/android/setup">
+              <Link to="/docs/android/t507/build">
                 <Button variant="link" className="p-0">
                   查看文档 →
                 </Button>
@@ -94,13 +94,13 @@ export default function Home() {
             <CardHeader>
               <Monitor className="h-12 w-12 mb-4 text-primary" />
               <CardTitle>Linux SDK</CardTitle>
-              <CardDescription>嵌入式与服务端开发</CardDescription>
+              <CardDescription>T507 / RK3588 嵌入式系统</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                面向嵌入式和服务端开发，提供内核驱动、用户态 API 和性能优化指南。
+                面向嵌入式开发，提供 T507 和 RK3588 芯片的内核编译、驱动支持和系统移植指南。
               </p>
-              <Link to="/docs/linux/setup">
+              <Link to="/docs/linux/t507/build">
                 <Button variant="link" className="p-0">
                   查看文档 →
                 </Button>

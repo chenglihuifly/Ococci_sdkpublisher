@@ -1,5 +1,31 @@
 # 🚀 快速开始指南
 
+## 文档结构说明
+
+本 SDK 文档按 **芯片型号** 组织：
+
+```
+SDK 文档
+├── Android SDK
+│   ├── T507
+│   │   ├── 编译说明
+│   │   ├── SDK下载链接
+│   │   └── 注意事项
+│   └── RK3588
+│       ├── 编译说明
+│       ├── SDK下载链接
+│       └── 注意事项
+└── Linux SDK
+    ├── T507
+    │   ├── 编译说明
+    │   ├── SDK下载链接
+    │   └── 注意事项
+    └── RK3588
+        ├── 编译说明
+        ├── SDK下载链接
+        └── 注意事项
+```
+
 ## 第一步: 本地预览
 
 ```bash
@@ -12,31 +38,31 @@ npm run dev
 
 打开浏览器访问 `http://localhost:5173`，你会看到：
 - ✅ 专业的首页
-- ✅ Android SDK 文档
-- ✅ Linux SDK 文档
+- ✅ Android SDK（T507、RK3588）文档
+- ✅ Linux SDK（T507、RK3588）文档
 - ✅ Release Notes
 
 ## 第二步: 编辑文档
 
 打开 `src/data/docs.ts` 文件，找到你要修改的文档。
 
-**示例 - 修改 Android 环境搭建文档：**
+**示例 - 修改 Android T507 编译说明：**
 
 ```typescript
 export const docContents: Record<string, DocContent> = {
-  'android-setup': {
-    title: '环境搭建',
+  'android-t507-build': {
+    title: 'T507 编译说明',
     content: `
-# Android 环境搭建
+# Android T507 SDK 编译说明
 
 这里修改你的内容...
 
-## 系统要求
-- 修改系统要求
+## 环境要求
+- 修改环境要求
 
 \`\`\`bash
 # 修改代码示例
-npm install
+make -j$(nproc)
 \`\`\`
     `,
   },
@@ -50,36 +76,34 @@ npm install
 
 1. 将图片放到 `public/images/` 目录：
    ```
-   public/images/my-screenshot.png
+   public/images/t507-board.png
    ```
 
 2. 在文档中引用：
    ```markdown
-   ![截图说明](/images/my-screenshot.png)
+   ![T507 开发板](/images/t507-board.png)
    ```
 
 ## 第四步: 添加 PDF
 
 1. 将 PDF 放到 `public/pdf/` 目录：
    ```
-   public/pdf/complete-guide.pdf
+   public/pdf/t507-hardware-manual.pdf
    ```
 
 2. 在文档中添加下载链接：
    ```markdown
-   [下载完整指南](/pdf/complete-guide.pdf)
+   [T507 硬件手册 (PDF)](/pdf/t507-hardware-manual.pdf)
    ```
 
 3. 或者嵌入页面：
    ```markdown
-   <iframe src="/pdf/complete-guide.pdf" width="100%" height="600px"></iframe>
+   <iframe src="/pdf/t507-hardware-manual.pdf" width="100%" height="600px"></iframe>
    ```
 
-## 第五步: 添加新文档
+## 第五步: 添加新芯片型号
 
-### 添加二级文档
-
-**场景: 添加 "调试技巧" 文档到 Android SDK**
+**场景: 添加 RK3399 芯片支持**
 
 ### 1. 在导航中添加（`src/data/docs.ts`）
 
@@ -88,12 +112,19 @@ export const docNavigation: DocItem[] = [
   {
     id: 'android',
     title: 'Android SDK',
-    path: '/docs/android',
     children: [
-      { id: 'android-setup', title: '环境搭建', path: '/docs/android/setup' },
-      { id: 'android-integration', title: 'SDK 集成', path: '/docs/android/integration' },
-      // 👇 添加这一行
-      { id: 'android-debug', title: '调试技巧', path: '/docs/android/debug' },
+      // 现有的 T507、RK3588...
+      // 👇 添加新芯片
+      {
+        id: 'android-rk3399',
+        title: 'RK3399',
+        path: '/docs/android/rk3399',
+        children: [
+          { id: 'android-rk3399-build', title: '编译说明', path: '/docs/android/rk3399/build' },
+          { id: 'android-rk3399-download', title: 'SDK下载链接', path: '/docs/android/rk3399/download' },
+          { id: 'android-rk3399-notes', title: '注意事项', path: '/docs/android/rk3399/notes' },
+        ],
+      },
     ],
   },
 ];
@@ -105,87 +136,48 @@ export const docNavigation: DocItem[] = [
 export const docContents: Record<string, DocContent> = {
   // ... 现有文档
   
-  // 👇 添加这个对象
-  'android-debug': {
-    title: '调试技巧',
+  // 👇 添加 RK3399 的三个文档
+  'android-rk3399-build': {
+    title: 'RK3399 编译说明',
     content: `
-# 调试技巧
+# Android RK3399 SDK 编译说明
 
-## 使用 LogCat
-
-\`\`\`bash
-adb logcat
-\`\`\`
-
-## 断点调试
-
-在 Android Studio 中设置断点...
+## 环境要求
+...
+    `,
+  },
+  
+  'android-rk3399-download': {
+    title: 'RK3399 SDK下载链接',
+    content: `
+# Android RK3399 SDK 下载
+...
+    `,
+  },
+  
+  'android-rk3399-notes': {
+    title: 'RK3399 注意事项',
+    content: `
+# Android RK3399 注意事项
+...
     `,
   },
 };
 ```
 
-### 3. 保存并查看
-
-保存文件后，左侧导航会自动显示 "调试技巧"，点击即可查看！
-
-### 添加三级文档
-
-**场景: 在 "编译说明" 下添加 "多渠道打包"**
-
-#### 1. 添加三级导航项
-
-```typescript
-{
-  id: 'android-build', 
-  title: '编译说明', 
-  path: '/docs/android/build',
-  children: [
-    { id: 'android-build-gradle', title: 'Gradle 配置', path: '/docs/android/build/gradle' },
-    { id: 'android-build-proguard', title: 'ProGuard 混淆', path: '/docs/android/build/proguard' },
-    // 👇 添加新的三级文档
-    { id: 'android-build-flavors', title: '多渠道打包', path: '/docs/android/build/flavors' },
-  ],
-},
-```
-
-#### 2. 添加三级文档内容
-
-```typescript
-'android-build-flavors': {
-  title: '多渠道打包',
-  content: `
-# 多渠道打包
-
-## ProductFlavors 配置
-
-\\\`\\\`\\\`gradle
-android {
-    flavorDimensions "version"
-    productFlavors {
-        free {
-            dimension "version"
-            applicationIdSuffix ".free"
-        }
-        paid {
-            dimension "version"
-            applicationIdSuffix ".paid"
-        }
-    }
-}
-\\\`\\\`\\\`
-  `,
-},
-```
-
-#### 3. 查看效果
+### 3. 查看效果
 
 现在你会看到：
 - Android SDK (一级)
-  - 编译说明 (二级，可展开)
-    - Gradle 配置 (三级)
-    - ProGuard 混淆 (三级)
-    - 多渠道打包 (三级) ← 新添加的！
+  - T507 (二级，可展开)
+    - 编译说明 (三级)
+    - SDK下载链接 (三级)
+    - 注意事项 (三级)
+  - RK3588 (二级)
+  - **RK3399** (二级) ← 新添加的！
+    - 编译说明 (三级)
+    - SDK下载链接 (三级)
+    - 注意事项 (三级)
 
 ## 第六步: 部署到 Vercel
 
@@ -217,29 +209,28 @@ git push -u origin main
 ```bash
 # 修改文档后
 git add .
-git commit -m "Update Android setup guide"
+git commit -m "Update T507 build guide"
 git push
 
 # Vercel 会自动开始部署
 ```
 
-### 方式 2: Vercel CLI
+## 📝 文档 ID 命名规则
 
-```bash
-# 安装 Vercel CLI
-npm install -g vercel
+为了系统能正确识别文档，请遵循以下命名规则：
 
-# 登录
-vercel login
+| 层级 | 格式 | 示例 |
+|------|------|------|
+| 一级 | `id` | `intro`, `release-notes` |
+| 二级 | `平台-芯片` | `android-t507`, `linux-rk3588` |
+| 三级 | `平台-芯片-页面` | `android-t507-build`, `linux-rk3588-download` |
 
-# 部署
-vercel
+**路径对应关系：**
 
-# 部署到生产环境
-vercel --prod
-```
+- `/docs/android/t507/build` → `android-t507-build`
+- `/docs/linux/rk3588/notes` → `linux-rk3588-notes`
 
-## 📝 常用 Markdown 语法
+## 📚 常用 Markdown 语法
 
 ### 标题
 
@@ -262,18 +253,19 @@ vercel --prod
 ### 代码
 
 ````markdown
-行内代码: `npm install`
+行内代码: `make -j8`
 
 代码块:
 ```bash
-npm run dev
+cd kernel
+make defconfig
 ```
 
-```java
-public class Example {
-    public static void main(String[] args) {
-        System.out.println("Hello!");
-    }
+```c
+#include <stdio.h>
+int main() {
+    printf("Hello SDK\n");
+    return 0;
 }
 ```
 ````
@@ -282,8 +274,8 @@ public class Example {
 
 ```markdown
 [链接文字](https://example.com)
-[内部链接](/docs/android/setup)
-![图片](/images/screenshot.png)
+[内部链接](/docs/android/t507/build)
+![图片](/images/board.jpg)
 ```
 
 ### 提示框
@@ -305,9 +297,10 @@ public class Example {
 ### 表格
 
 ```markdown
-| 列1 | 列2 | 列3 |
-|-----|-----|-----|
-| 数据 | 数据 | 数据 |
+| CPU | RAM | 磁盘 |
+|-----|-----|------|
+| 8核 | 16GB | 200GB |
+| 16核 | 32GB | 300GB |
 ```
 
 ## 🎯 实用技巧
@@ -318,21 +311,15 @@ public class Example {
 
 ### 2. 查看现有示例
 
-不知道如何写？查看 `src/data/docs.ts` 中现有的文档内容作为参考！
+不知道如何写？查看 `src/data/docs.ts` 中 T507 和 RK3588 的文档内容作为参考！
 
 ### 3. 复制粘贴
 
-可以直接从现有文档复制内容，然后修改。
+可以直接复制 T507 的文档，改成新芯片的内容。
 
 ### 4. 测试链接
 
 添加内部链接后，点击确保能正确跳转。
-
-### 5. 图片优化
-
-上传前压缩图片，推荐使用：
-- [TinyPNG](https://tinypng.com/)
-- [Squoosh](https://squoosh.app/)
 
 ## ⚡ 常见问题
 
@@ -342,10 +329,10 @@ public class Example {
 
 ```typescript
 // 导航中的 id
-{ id: 'android-setup', ... }
+{ id: 'android-t507-build', ... }
 
 // 内容中的键名（必须一致）
-'android-setup': { ... }
+'android-t507-build': { ... }
 ```
 
 **Q: 图片不显示？**
@@ -358,8 +345,8 @@ public class Example {
 在代码块中指定语言：
 
 ````markdown
-```java
-// Java 代码会高亮
+```bash
+# Bash 代码会高亮
 ```
 ````
 
@@ -368,7 +355,7 @@ public class Example {
 现在你可以：
 
 1. ✅ 编辑现有文档
-2. ✅ 添加新文档
+2. ✅ 添加新芯片型号
 3. ✅ 上传图片和 PDF
 4. ✅ 部署到 Vercel
 

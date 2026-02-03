@@ -1,18 +1,44 @@
 # SDK 文档网站
 
-专业的 Android 和 Linux SDK 开发文档网站，基于 React + Vite 构建。
+专业的 Android 和 Linux SDK 开发文档网站，按芯片型号组织，基于 React + Vite 构建。
 
 ## ✨ 特性
 
-- 📱 **Android SDK** - 完整的移动端开发文档
-- 🐧 **Linux SDK** - 嵌入式和服务端开发文档
+- 📱 **Android SDK** - T507 / RK3588 芯片完整文档
+- 🐧 **Linux SDK** - T507 / RK3588 嵌入式系统文档
 - 📝 **Markdown 支持** - 使用 Markdown 编写文档
 - 🎨 **代码高亮** - 支持多种编程语言语法高亮
 - 🌓 **深色模式** - 支持深色/浅色主题切换
 - 📱 **响应式设计** - 完美适配桌面和移动端
-- 🔍 **左侧导航** - 多级文档目录结构
+- 🔍 **三级导航** - 平台 → 芯片 → 文档类型
 - 📄 **PDF 支持** - 支持 PDF 文件下载和预览
 - 🚀 **一键部署** - 可直接部署到 Vercel
+
+## 📂 文档结构
+
+```
+SDK 文档
+├── SDK 总览
+├── Android SDK
+│   ├── T507
+│   │   ├── 编译说明
+│   │   ├── SDK下载链接
+│   │   └── 注意事项
+│   └── RK3588
+│       ├── 编译说明
+│       ├── SDK下载链接
+│       └── 注意事项
+├── Linux SDK
+│   ├── T507
+│   │   ├── 编译说明
+│   │   ├── SDK下载链接
+│   │   └── 注意事项
+│   └── RK3588
+│       ├── 编译说明
+│       ├── SDK下载链接
+│       └── 注意事项
+└── Release Notes
+```
 
 ## 🚀 快速开始
 
@@ -42,10 +68,10 @@ npm run preview
 
 ```typescript
 export const docContents: Record<string, DocContent> = {
-  'android-setup': {
-    title: '环境搭建',
+  'android-t507-build': {
+    title: 'T507 编译说明',
     content: `
-# Android 环境搭建
+# Android T507 SDK 编译说明
 
 在这里编写 Markdown 内容...
     `,
@@ -53,12 +79,12 @@ export const docContents: Record<string, DocContent> = {
 };
 ```
 
-### 添加新文档
+### 添加新芯片型号
 
-1. 在 `docNavigation` 中添加导航项
-2. 在 `docContents` 中添加文档内容
+1. 在 `docNavigation` 中添加芯片导航项
+2. 在 `docContents` 中添加三个文档：编译说明、SDK下载链接、注意事项
 
-**详细说明请查看 [DOCS_GUIDE.md](./DOCS_GUIDE.md)**
+**详细说明请查看 [QUICKSTART.md](./QUICKSTART.md)**
 
 ## 🖼️ 添加图片和 PDF
 
