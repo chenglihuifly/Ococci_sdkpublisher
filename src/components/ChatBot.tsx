@@ -1,10 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, ChangeEvent } from 'react';
 import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Input } from '@/components/ui/input';
-import { sendMessageToCoze, type ChatMessage } from '@/lib/coze-api';
+import { sendMessageStreamToCoze, type ChatMessage } from '@/lib/coze-api';
 
 export function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,13 +17,29 @@ export function ChatBot() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string>();
+  const [streamingContent, setStreamingContent] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, streamingContent]);
+
+  // 自动调整textarea高度
+  const adjustTextareaHeight = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+    }
+  };
+
+  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+    adjustTextareaHeight();
+  };
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
@@ -37,22 +52,37 @@ export function ChatBot() {
 
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
+    setStreamingContent('');
     setIsLoading(true);
 
+    // 重置textarea高度
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
+
     try {
-      const response = await sendMessageToCoze(userMessage.content, conversationId);
-      
-      if (response.conversationId) {
-        setConversationId(response.conversationId);
+      let accumulatedContent = '';
+
+      for await (const chunk of sendMessageStreamToCoze(userMessage.content, conversationId)) {
+        if (chunk.conversationId && !conversationId) {
+          setConversationId(chunk.conversationId);
+        }
+
+        if (chunk.content) {
+          accumulatedContent += chunk.content;
+          setStreamingContent(accumulatedContent);
+        }
       }
 
+      // 流式传输完成，添加完整消息
       const assistantMessage: ChatMessage = {
         role: 'assistant',
-        content: response.content,
+        content: accumulatedContent,
         timestamp: Date.now(),
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
+      setStreamingContent('');
     } catch (error) {
       const errorMessage: ChatMessage = {
         role: 'assistant',
@@ -60,6 +90,7 @@ export function ChatBot() {
         timestamp: Date.now(),
       };
       setMessages((prev) => [...prev, errorMessage]);
+      setStreamingContent('');
     } finally {
       setIsLoading(false);
     }
@@ -127,7 +158,18 @@ export function ChatBot() {
                   </div>
                 </div>
               ))}
-              {isLoading && (
+              {/* 流式显示的消息 */}
+              {streamingContent && (
+                <div className="flex justify-start">
+                  <div className="max-w-[80%] bg-muted rounded-lg px-4 py-2">
+                    <p className="text-sm whitespace-pre-wrap break-words">
+                      {streamingContent}
+                      <span className="inline-block w-2 h-4 bg-foreground/50 animate-pulse ml-1" />
+                    </p>
+                  </div>
+                </div>
+              )}
+              {isLoading && !streamingContent && (
                 <div className="flex justify-start">
                   <div className="bg-muted rounded-lg px-4 py-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -139,19 +181,25 @@ export function ChatBot() {
 
           {/* 输入区域 */}
           <div className="p-4 border-t">
-            <div className="flex gap-2">
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="输入您的问题..."
-                disabled={isLoading}
-                className="flex-1"
-              />
+            <div className="flex gap-2 items-end">
+              <div className="flex-1 relative">
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={handleInputChange}
+                  onKeyDown={handleKeyPress}
+                  placeholder="输入您的问题...（Shift+Enter换行）"
+                  disabled={isLoading}
+                  className="w-full min-h-[40px] max-h-[150px] px-3 py-2 text-sm resize-none rounded-md border border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  rows={1}
+                  style={{ height: 'auto' }}
+                />
+              </div>
               <Button
                 onClick={handleSend}
                 disabled={isLoading || !input.trim()}
                 size="icon"
+                className="h-10 w-10"
               >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
