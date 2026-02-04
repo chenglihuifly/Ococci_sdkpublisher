@@ -34,7 +34,7 @@ export async function sendMessageToCoze(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        bot_id: '7445246784426147881', // 扣子机器人ID（如需修改请在此处更新）
+        bot_id: '7508593435470151743', // 扣子机器人ID（如需修改请在此处更新）
         user_id: 'sdk-docs-user',
         query: message,
         conversation_id: conversationId,
