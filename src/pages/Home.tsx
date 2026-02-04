@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FileText, Smartphone, Monitor, Download, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
+import { ChatBot } from '@/components/ChatBot';
 
 export default function Home() {
   const [isDark, setIsDark] = useState(false);
@@ -150,6 +151,9 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* AI 聊天机器人 */}
+      <ChatBot />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { docNavigation, type DocItem } from '@/data/docs';
+import { ChatBot } from '@/components/ChatBot';
 
 interface DocLayoutProps {
   children: React.ReactNode;
@@ -88,6 +89,9 @@ export function DocLayout({ children }: DocLayoutProps) {
         {/* Main Content */}
         <main className="relative py-6 lg:py-8">{children}</main>
       </div>
+
+      {/* AI 聊天机器人 */}
+      <ChatBot />
     </div>
   );
 }
